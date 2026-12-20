@@ -114,6 +114,7 @@ body.result #time{letter-spacing:-.05em}
 <button id="link">Copiar enlace</button>
 <button id="card">Tarjeta con QR</button>
 </div>
+<button id="tableShare" class="secondary" hidden>Compartir clasificación</button>
 <button id="chain" hidden>Retar a otro grupo con mi marca →</button>
 <p id="hint"></p>
 </section>
@@ -197,7 +198,7 @@ function codeFor(r){
 }
 function cleanURL(){try{history.replaceState(null,'',location.pathname)}catch{}}
 function clear(){
- for(const id of ['tools','actions','share','send','chain','copy','board','entry','join','series'])$(id).hidden=true;
+ for(const id of ['tools','actions','share','send','chain','tableShare','copy','board','entry','join','series'])$(id).hidden=true;
  $('notice').textContent=$('err').textContent=$('hint').textContent='';
  $('win').replaceChildren();$('board').replaceChildren();
  $('code').readOnly=false;$('code').value='';
@@ -248,8 +249,12 @@ function nick(id){
  const names=['Lince','Oso','Puma','Koala','Gato','Búho','Zorro','Lobo'];
  return names[parseInt(id[0],16)%names.length]+' '+id.slice(-3)
 }
+function sorted(r){
+ return [['host',r.a],...Object.entries(r.entries)].sort((a,b)=>error(a[1])-error(b[1]))
+}
 function board(r){
- const rows=[['host',r.a],...Object.entries(r.entries)].sort((a,b)=>error(a[1])-error(b[1]));
+ const rows=sorted(r);
+ $('tableShare').hidden=!r.host;
  $('board').hidden=false;$('board').replaceChildren();
  let rank=0,previous=-1;
  rows.forEach(([id,n],i)=>{
@@ -349,12 +354,24 @@ async function copyText(text){
  try{await navigator.clipboard.writeText(text);$('notice').textContent='Copiado. Pégalo en el chat de tu grupo.'}
  catch{$('copy').hidden=false;$('copy').value=text;$('copy').select();$('notice').textContent='Copia el texto seleccionado.'}
 }
+async function shareText(text){
+ try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
+ await copyText(text)
+}
+$('tableShare').onclick=()=>{
+ const rows=sorted(round);
+ let prev=-1,rank=0;
+ const marks=rows.slice(0,10).map(([id,n],i)=>{
+  if(prev!==error(n)){rank=i+1;prev=error(n)}
+  return rank+'. '+(id==='host'?'Creador':nick(id))+' · '+label(n)
+ });
+ const extra=rows.length>10?' · Top 10':'';
+ return shareText(['🏆 Perfect 10 · '+rows.length+' jugadores'+extra,...marks,'¿Nos superas? Juega aquí 👇',shareURL(round)].join('\n'))
+};
 async function send(){
  const r=current();
  const msg=r.host?'¿Quién se acerca más a 10,00 sin mirar? Abre el reto y contesta aquí con tu resultado 🎯':'⏱ Perfect 10 · '+nick(r.self||'00000000')+' · Abre mi resultado para comparar';
- const text=msg+' '+(online?shareURL(r):HOME+'#'+codeFor(r));
- try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
- await copyText(text)
+ await shareText(msg+' '+shareURL(r))
 }
 $('link').onclick=()=>copyText(shareURL(current()));
 $('send').onclick=$('share').onclick=send;
@@ -376,7 +393,7 @@ $('history').onclick=()=>{
  for(const [label,n] of [['Prácticas',data.tries],['Retos creados',rounds.filter(r=>r.host).length],['Respuestas recibidas',rounds.filter(r=>r.host).reduce((a,r)=>a+Object.keys(r.entries).length,0)],['Retos jugados',rounds.filter(r=>!r.host&&!r.spectator&&r.b!==9999).length]]){
  const el=document.createElement('div'),b=document.createElement('b');b.textContent=n;el.append(b,label);tally.append(el)
  }
- add('p','foot','Prácticas totales y últimas 30 rondas en este navegador. Abre una para compartirla o comparar los tiempos.');
+ add('p','foot','Prácticas totales y últimas 30 rondas de este navegador. Las marcas se guardan aquí. Abre cada enlace de respuesta para actualizar la tabla.');
  for(const r of rounds){
  const b=add('button','recent',(r.host?'Mi reto':r.spectator?'Grupo':'Recibido')+' · '+r.id);
  const detail=document.createElement('span');detail.textContent=r.host?Object.keys(r.entries).length+' resp.':label(r.b);b.append(detail);
