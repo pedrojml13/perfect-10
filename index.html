@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f6f3e9">
+<meta name="description" content="Para el cronómetro a ciegas en 10,00 segundos. Practica o reta a un amigo por enlace sin instalar nada.">
+<meta property="og:title" content="Perfect 10 · ¿Puedes clavar los 10 segundos?">
+<meta property="og:description" content="Un cronómetro invisible. Un intento. Abre el reto y devuelve tu tiempo.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%2314263a'/%3E%3Cpath d='M26 4h12l-6 10z' fill='%23fa532f'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' font-family='Arial' font-weight='bold' fill='white'%3E10%3C/text%3E%3C/svg%3E">
+<title>Perfect 10 · El reto de los diez segundos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#14263a;background:#f6f3e9;font:16px Arial,sans-serif;--red:#fa532f;--blue:#14263a}
+main{width:min(100%,480px);margin:auto;padding:clamp(16px,4svh,40px) 22px 18px;display:grid;justify-items:center;gap:clamp(12px,2.4svh,26px)}
+header,.stats{display:flex;width:100%;align-items:center;justify-content:space-between}h1{font-size:clamp(26px,7vw,34px);letter-spacing:-2px;font-style:italic;font-weight:1000;margin:0}h1 span{color:#e8401e}
+button{color:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation;font:inherit;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #1978ce;outline-offset:5px}
+#sound{border:1px solid #b9bcb6;border-radius:50%;height:43px;width:43px}svg{vertical-align:middle}
+p{margin:0;text-align:center;line-height:1.45}#help{max-width:330px;font-size:17px}
+#dial{position:relative;width:min(100%,44svh,386px);min-width:min(100%,242px);aspect-ratio:1;border-radius:50%;background:var(--blue);color:#fffdf3;box-shadow:0 6px 0 #091523,0 13px 20px #14263a21;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#face{position:absolute;inset:0;width:100%;height:100%}#time{font-size:min(18vw,10svh,84px);font-weight:900;letter-spacing:-.06em;font-variant-numeric:tabular-nums;line-height:1.25}
+small,#tag{font:bold 12px 'Courier New',monospace;letter-spacing:1.6px;text-transform:uppercase}#tag{color:#ffd799}#delta{font-size:clamp(13px,3.8vw,17px);font-weight:bold;color:#dce4e7}
+#play{width:100%;border-radius:18px;background:var(--red);font-weight:900;font-size:21px;padding:19px 0;box-shadow:0 5px #b82e10;margin:7px 0;color:#180e0c}#play:active{transform:translateY(3px);box-shadow:0 2px #b82e10}
+.stats{border-top:1px solid #c5c6be;padding-top:16px;text-align:center}.stats div{flex:1}.stats div+div{border-left:1px solid #c5c6be}.stats b{display:block;font-size:22px;margin-top:5px;letter-spacing:-1px;font-variant-numeric:tabular-nums}small{color:#53606b;letter-spacing:1px}
+#share{font-weight:bold;text-decoration:underline;text-underline-offset:4px;padding:9px}#copy{width:100%;font:inherit;background:white;border:1px solid #aaa;padding:8px}#win{position:fixed;inset:0;pointer-events:none;overflow:hidden}#win i{position:absolute;top:-20px;width:9px;height:16px;animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(610deg)}}
+@media(max-height:670px){main{gap:10px;padding-top:12px}#play{padding:14px}#help{font-size:15px}.stats{padding-top:10px}}
+
+main{gap:clamp(10px,1.7svh,18px);padding-top:18px}
+nav{display:flex;width:100%;background:#e6e4da;border-radius:14px;padding:4px}nav button{flex:1;padding:10px 0;font-weight:bold;border-radius:11px}
+nav [aria-pressed=true],.solid{background:#14263a;color:white}
+#tools{display:grid;width:100%;gap:10px}#tools[hidden],[hidden]{display:none!important}
+#tools button,#share{border:1.5px solid #14263a;border-radius:12px;width:100%;padding:12px;font-weight:bold;text-decoration:none}
+#code{background:white;border:1px solid #818995;border-radius:10px;width:100%;padding:12px;font:16px monospace;text-align:center}
+#tools p{font-size:14px}#err{color:#ae2614}#dial{width:min(100%,39svh,355px)}#time{font-size:min(18vw,9svh,78px)}
+#play{padding:16px 0}#help{font-size:16px}
+body.duel #dial{width:min(100%,35svh,310px)}body.duel #time{font-size:min(17vw,8svh,70px)}
+#delta{font-size:clamp(12px,3.8vw,16px)}#series{font:bold 14px monospace;color:#475266}
+#tools{gap:7px}#tools button{padding:10px}#tools #link{border:0;text-decoration:underline;text-underline-offset:3px;padding:8px}#err:empty{display:none}button:disabled{cursor:default}#code[readonly]{font-size:14px}body.duel #dial{width:min(100%,33svh,310px)}body.duel #time{font-size:min(17vw,7.5svh,70px)}@media(max-width:350px){main{padding-inline:12px}#help{font-size:14px}}
+</style>
+<main>
+<header><h1>PERFECT <span>10</span></h1><button id="sound" aria-label="Sonido" aria-pressed="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button></header>
+<nav><button id="practice" aria-pressed="true">Práctica</button><button id="duel" aria-pressed="false">Duelo</button></nav>
+<p id="help">Cuenta mentalmente hasta diez. Para el reloj justo en <strong>10,00 segundos.</strong></p>
+<div id="dial" role="status" aria-atomic="true">
+<svg id="face" viewBox="0 0 360 360" aria-hidden="true"><circle cx="180" cy="180" r="172" fill="none" stroke="#435165"/><g id="ticks"></g><path fill="#fa532f" d="M170 11H190L180 27Z"/></svg>
+<div id="tag">Objetivo</div><div id="time">10,00</div><div id="delta">segundos</div>
+</div>
+<button id="play">Empezar</button>
+<section class="stats"><div><small>Intentos</small><b id="tries">0</b></div><div><small>Mejor tiempo</small><b id="best">—</b></div><div><small>Perfectos</small><b id="hits">0</b></div></section>
+<section id="tools" hidden>
+<p id="series"></p>
+<input id="code" aria-label="Código de duelo" autocomplete="off" spellcheck="false" placeholder="Pega un código o enlace">
+<button id="join">Abrir reto o resultado</button>
+<button id="send" class="solid">Compartir</button>
+<button id="link" hidden>Copiar enlace</button><p id="err" role="alert"></p></section>
+<button id="share" hidden>Compartir reto ↗</button><textarea id="copy" aria-label="Texto del reto para copiar" hidden readonly></textarea>
+</main><div id="win"></div>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>(n/100).toFixed(2).replace('.',','),key='perfect10-v1';
+let data={tries:0,hits:0,best:null,sound:true},start=null,last=null,audio;
+try{Object.assign(data,JSON.parse(localStorage.getItem(key)))}catch{}
+function stats(){
+ for(const k of ['tries','hits'])$(k).textContent=data[k];
+ $('best').textContent=data.best===null?'—':fmt(data.best);
+ $('sound').setAttribute('aria-pressed',String(data.sound));
+ $('waves').setAttribute('d',data.sound?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M22 9L16 15');
+ try{localStorage.setItem(key,JSON.stringify(data))}catch{}
+}
+stats();
+for(let i=1;i<100;i++){
+ const major=i%10===0;
+ $('ticks').insertAdjacentHTML('beforeend','<path transform="rotate('+i*3.6+' 180 180)" d="M180 20v'+(major?19:i%5===0?13:7)+'" stroke="'+(major?'#fff5de':'#78889a')+'" stroke-width="'+(major?4:2)+'"/>')
+}
+function beep(hz,delay=0){
+ if(!data.sound)return;
+ try{audio??=new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;o.frequency.value=hz;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.2)}catch{}
+}
+$('sound').onclick=()=>{data.sound=!data.sound;stats();beep(540)};
+function draw(tag,time,delta,button){
+ $('tag').textContent=tag;$('time').textContent=time;$('delta').textContent=delta;$('play').textContent=button;
+ $('time').style.fontSize=time.length>5?'min(12vw,7svh,54px)':'';
+}
+function practicePlay(){
+ const now=performance.now();
+ if(start===null){
+ start=now;$('share').hidden=$('copy').hidden=true;$('win').replaceChildren();
+ draw('En marcha','••,••','Confía en tu ritmo','Parar');beep(600);return;
+ }
+ last=Math.round((now-start)/10);start=null;
+ const error=last-1000,abs=Math.abs(error),record=data.best===null||abs<Math.abs(data.best-1000);
+ data.tries++;if(record)data.best=last;if(!abs)data.hits++;stats();
+ draw(!abs?'¡Perfecto!':record&&data.tries>1?'¡Nuevo récord!':abs<=10?'¡Por muy poco!':error<0?'Te adelantaste':'Te pasaste',fmt(last),!abs?'Justo a tiempo':fmt(abs)+' s '+(error<0?'antes':'después'),'Volver a jugar');
+ $('share').hidden=false;$('share').textContent='Compartir reto ↗';beep(abs?360:660);
+ if(!abs){beep(830,.11);beep(990,.22);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<60;i++){let p=document.createElement('i');p.style.cssText='left:'+Math.random()*100+'%;background:'+['#ff5632','#ffbf35','#45baa2'][i%3]+';animation-delay:'+Math.random()*.5+'s';$('win').append(p);p.onanimationend=()=>p.remove()}}
+}
+let mode='practice',round=null,deadline;
+const cache=k=>'p10.duel.'+k;
+function read(id){try{return JSON.parse(localStorage.getItem(cache(id)))}catch{return null}}
+function save(){try{localStorage.setItem(cache(round.id),JSON.stringify(round))}catch{$('err').textContent='Sin almacenamiento. Guarda el código antes de salir.'}}
+function check(s){let n=0;for(const c of s)n=(n*31+c.charCodeAt(0))%97;return String(n).padStart(2,'0')}
+function encode(r){
+ const s=['P1',r.id,...[r.a,r.b].map((n,i)=>String(((n||0)+parseInt(r.id.slice(i*4,i*4+4),16))%10000).padStart(4,'0'))].join('-');
+ return s+'-'+check(s)
+}
+function decode(s){
+ const m=s.toUpperCase().match(/(P1-([A-F0-9]{8})-(\d{4})-(\d{4}))-(\d{2})(?!\d)/);
+ if(!m||check(m[1])!==m[5])return null;
+ const [a,b]=[3,4].map((k,i)=>(+m[k]+70000-parseInt(m[2].slice(i*4,i*4+4),16))%10000);return a?{id:m[2],a,b}:null
+}
+function screen(kind){
+ if(start!==null)return;
+ mode=kind;round=null;
+ const d=kind==='duel';
+ document.body.classList.toggle('duel',d);
+ for(const id of ['practice','duel'])$(id).setAttribute('aria-pressed',String(kind===id));
+ $('tools').hidden=!d;document.querySelector('.stats').hidden=d;
+ $('share').hidden=$('copy').hidden=$('send').hidden=$('link').hidden=$('series').hidden=true;
+ $('code').hidden=$('join').hidden=false;$('code').value='';$('code').readOnly=false;$('err').textContent='';
+ $('help').textContent=d?'Para el reloj en 10,00 s y reta a un amigo. Si sales durante el intento, lo pierdes.':'Cuenta mentalmente hasta diez. Para el reloj justo en 10,00 segundos.';
+ draw(d?'Duelo':'Objetivo','10,00','segundos',d?'Crear duelo':'Empezar');
+}
+function cleanURL(){try{history.replaceState(null,'',location.href.split('#')[0])}catch{}}
+$('practice').onclick=()=>{if(start===null){cleanURL();screen('practice')}};
+$('duel').onclick=()=>{if(start===null){cleanURL();screen('duel')}};
+const label=n=>n===9999?'Fuera':fmt(n)+' s';
+function showRound(){
+ const r=round,full=r.b>0,mine=r.host?r.a:r.b,theirs=r.host?r.b:r.a;
+ $('tools').hidden=false;
+ $('series').hidden=false;$('series').textContent='RONDA · '+r.id;
+ $('link').hidden=!mine||!location.protocol.startsWith('http');$('link').textContent='Copiar enlace';$('send').hidden=$('code').hidden=!mine;$('join').hidden=true;
+ $('code').readOnly=true;$('code').value=mine?encode(r):'';
+ $('send').textContent=full?'Enviar resultado':'Reta a alguien';
+ if(!mine){
+ $('help').textContent='Para el reloj en 10,00 s. Tienes un intento. Si cambias de pantalla, lo pierdes.';
+ draw('Reto recibido','10,00','segundos','Aceptar y empezar');return;
+ }
+ const diff=Math.abs(mine-1000)-Math.abs(theirs-1000);
+ const title=full?(diff===0?'Empate':diff<0?'¡Ganaste!':'Gana tu rival'):'Tu marca';
+ $('help').textContent=full?'Tú · '+label(mine)+'   /   Rival · '+label(theirs):'Envía el reto a un amigo. Abre su respuesta para ver quién ha ganado.';
+ draw(title,mine===9999?'Fuera':fmt(mine),mine===9999?'Intento agotado':'Desvío · '+fmt(Math.abs(mine-1000))+' s',full?'Revancha':'Nuevo duelo');
+}
+function openCode(raw){
+ screen('duel');
+ const r=decode(raw);
+ if(!r){$('code').value=raw;$('err').textContent='Código no válido. Comprueba que esté completo.';return}
+ const old=read(r.id);
+ if(old&&(old.a!==r.a||(old.b&&r.b&&old.b!==r.b))){$('err').textContent='Resultado incompatible con la ronda guardada.';return}
+ round={...r,host:old?.host??!!r.b,b:old?.b||r.b};if(round.b)save();showRound();
+}
+$('join').onclick=()=>openCode($('code').value);
+$('code').onfocus=()=>{if($('code').readOnly)$('code').select()};
+$('code').onkeydown=e=>{if(e.key==='Enter'&&!$('code').readOnly)$('join').click()};
+function finish(n){
+ clearTimeout(deadline);start=null;
+ if(round.host)round.a=n;else round.b=n;
+ $('practice').disabled=$('duel').disabled=false;
+ save();showRound();beep(n===1000?960:420);
+}
+function play(){
+ if(mode==='practice'){practicePlay();$('duel').disabled=$('practice').disabled=start!==null;return}
+ if(start!==null){finish(Math.min(9999,Math.max(1,Math.round((performance.now()-start)/10))));return}
+ if(round?.b||round?.host){cleanURL();screen('duel');$('play').textContent='Empezar nueva ronda';return}
+ if(!round)round={id:crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,'0').toUpperCase(),host:true,a:0,b:0};
+ if(!round.host){
+ if(read(round.id)?.b){round=read(round.id);showRound();return}
+ round.b=9999;save();round.b=0;
+ }
+ $('practice').disabled=$('duel').disabled=true;$('tools').hidden=true;
+ $('help').textContent='Para en 10,00 s. Salir de la pantalla agota tu intento.';
+ draw('En marcha','••,••','Confía en tu ritmo','Parar');
+ start=performance.now();deadline=setTimeout(()=>finish(9999),99990);beep(600)
+}
+$('play').onclick=play;
+function gameURL(){return location.origin+location.pathname}
+$('link').onclick=async()=>{
+ const url=gameURL()+'#'+encode(round);
+ try{await navigator.clipboard.writeText(url);$('link').textContent='Enlace copiado ✓'}
+ catch{$('copy').hidden=false;$('copy').value=url;$('copy').select()}
+};
+$('send').onclick=async()=>{
+ const code=encode(round),url=location.protocol.startsWith('http')?gameURL()+'#'+code:code;
+ const text=(round.b?'Resultado de Perfect 10 · ':'¿Puedes clavar los 10 segundos sin mirar? Abre mi reto y devuélveme tu tiempo. ')+url;
+ try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);$('send').textContent='Copiado ✓'}catch{$('code').select();$('err').textContent='Copia el código seleccionado y envíalo.'}
+};
+function route(){if(start!==null)return;if(location.hash)openCode(location.hash);else screen('practice')}
+window.addEventListener('hashchange',route);
+if(location.hash)route();
+
+
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&(e.target===document.body||e.target.id==='play')){e.preventDefault();if(!e.repeat)play()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&start!==null){if(mode==='duel'){finish(9999);return}start=null;$('duel').disabled=$('practice').disabled=false;draw('En pausa','10,00','Intento cancelado','Empezar')}});
+$('share').onclick=async()=>{
+ const text='⏱ Perfect 10 · '+fmt(last)+' s. '+(last===1000?'¡Clavado! ¿Puedes igualarlo?':'Me quedé a '+fmt(Math.abs(last-1000))+' s. ¿Puedes superarme?')+' Intenta parar el reloj en 10,00 s sin mirar.'+(location.protocol.startsWith('http')?' '+gameURL():'');
+ try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);$('share').textContent='¡Reto copiado!'}catch{$('copy').hidden=false;$('copy').value=text;$('copy').select()}
+}
+</script></html>
